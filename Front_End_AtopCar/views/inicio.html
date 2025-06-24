@@ -1,36 +1,66 @@
-<div>
-    <h2 class="mb-4">Panel de Control</h2>
-  
-    <div class="row g-4">
-      <!-- Indicadores principales -->
-      <div class="col-md-4">
-        <div class="card p-3 border-start border-4 border-warning shadow-sm">
-          <h5>Total de vehículos</h5>
-          <p id="totalVehiculos" class="display-6 text-primary">—</p>
-        </div>
-      </div>
-  
-      <div class="col-md-4">
-        <div class="card p-3 border-start border-4 border-success shadow-sm">
-          <h5>Tags activos</h5>
-          <p id="totalTagsActivos" class="display-6 text-success">—</p>
-        </div>
-      </div>
-  
-      <div class="col-md-4">
-        <div class="card p-3 border-start border-4 border-danger shadow-sm">
-          <h5>Alertas non lidas</h5>
-          <p id="alertasNoLeidas" class="display-6 text-danger">—</p>
+<div class="container my-4">
+  <h2 class="mb-4 fw-bold">Panel de control</h2>
+  <div class="row g-4 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow h-100 dash-card dash-card-orange">
+        <div class="card-body text-center">
+          <i class="fa fa-car fa-2x mb-3 text-white"></i>
+          <h6 class="text-white-50">Vehículos</h6>
+          <p class="display-5 mb-0 text-white" id="numVehiculos">...</p>
         </div>
       </div>
     </div>
-  
-    <!-- Últimas alertas -->
-    <div class="mt-5">
-      <h4>Últimas alertas</h4>
-      <ul id="listaAlertas" class="list-group mt-3">
-        <li class="list-group-item">Cargando alertas...</li>
-      </ul>
+    <div class="col-md-3">
+      <div class="card border-0 shadow h-100 dash-card dash-card-blue">
+        <div class="card-body text-center">
+          <i class="fa fa-microchip fa-2x mb-3 text-white"></i>
+          <h6 class="text-white-50">Tags</h6>
+          <p class="display-5 mb-0 text-white" id="numTags">...</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow h-100 dash-card dash-card-red">
+        <div class="card-body text-center">
+          <i class="fa fa-bell fa-2x mb-3 text-white"></i>
+          <h6 class="text-white-50">Alertas sin leer</h6>
+          <p class="display-5 mb-0 text-white fw-bold" id="numAlertasNoLeidas">...</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow h-100 dash-card dash-card-grey">
+        <div class="card-body text-center">
+          <i class="fa fa-flag fa-2x mb-3 text-white"></i>
+          <h6 class="text-white-50">Alertas totales</h6>
+          <p class="display-5 mb-0 text-white" id="numAlertasTotales">...</p>
+        </div>
+      </div>
     </div>
   </div>
-  
+
+  <div class="row mt-4">
+    <!-- Últimas alertas -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <i class="fa fa-bell text-danger"></i> Últimas alertas
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush" id="ultimasAlertas"></ul>
+        </div>
+      </div>
+    </div>
+    <!-- Estado de tags -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <i class="fa fa-microchip text-primary"></i> Estado de los tags
+        </div>
+        <div class="card-body">
+          <div id="resumenTags" class="d-flex justify-content-around"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

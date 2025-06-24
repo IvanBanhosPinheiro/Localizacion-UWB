@@ -8,58 +8,12 @@ from datetime import datetime, timedelta
 from models.anchor import Anchor
 import numpy as np
 import traceback
-from flasgger import swag_from
 
 # Crear el blueprint para las posiciones
 posicion_bp = Blueprint('posiciones', __name__, url_prefix='/api/posiciones')
 
 # Obtener todas las posiciones
 @posicion_bp.route('/', methods=['GET'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Obtener todas las posiciones',
-    'description': 'Recupera la lista de posiciones registradas con opciones de filtrado',
-    'parameters': [
-        {
-            'name': 'tag_id',
-            'in': 'query',
-            'type': 'integer',
-            'required': False,
-            'description': 'Filtrar por ID del tag'
-        },
-        {
-            'name': 'zona_id',
-            'in': 'query',
-            'type': 'integer',
-            'required': False,
-            'description': 'Filtrar por ID de la zona'
-        },
-        {
-            'name': 'hours',
-            'in': 'query',
-            'type': 'integer',
-            'required': False,
-            'description': 'Filtrar por últimas N horas'
-        },
-        {
-            'name': 'limit',
-            'in': 'query',
-            'type': 'integer',
-            'required': False,
-            'default': 100,
-            'description': 'Límite de resultados a devolver'
-        }
-    ],
-    'responses': {
-        200: {
-            'description': 'Lista de posiciones',
-            'schema': {
-                'type': 'array',
-                'items': {'$ref': '#/definitions/Posicion'}
-            }
-        }
-    }
-})
 def get_all_posiciones():
     # Filtrar por tag_id
     tag_id = request.args.get('tag_id', type=int)
@@ -88,66 +42,12 @@ def get_all_posiciones():
 
 # Obtener una posición específica
 @posicion_bp.route('/<int:id>', methods=['GET'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Obtener una posición específica',
-    'description': 'Recupera los detalles de una posición por su ID',
-    'parameters': [
-        {
-            'name': 'id',
-            'in': 'path',
-            'type': 'integer',
-            'required': True,
-            'description': 'ID de la posición'
-        }
-    ],
-    'responses': {
-        200: {
-            'description': 'Detalles de la posición',
-            'schema': {'$ref': '#/definitions/Posicion'}
-        },
-        404: {
-            'description': 'Posición no encontrada'
-        }
-    }
-})
 def get_posicion(id):
     posicion = Posicion.query.get_or_404(id)
     return jsonify(posicion.to_dict())
 
 # Crear una nueva posición
 @posicion_bp.route('/', methods=['POST'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Crear una nueva posición',
-    'description': 'Registra una nueva posición para un tag',
-    'parameters': [
-        {
-            'name': 'posicion',
-            'in': 'body',
-            'required': True,
-            'schema': {
-                'type': 'object',
-                'properties': {
-                    'tag_id': {'type': 'integer', 'description': 'ID del tag UWB'},
-                    'x': {'type': 'integer', 'description': 'Coordenada X en el plano del taller (cm)'},
-                    'y': {'type': 'integer', 'description': 'Coordenada Y en el plano del taller (cm)'},
-                    'zona_id': {'type': 'integer', 'description': 'ID de la zona donde se encuentra el tag'}
-                },
-                'required': ['tag_id', 'x', 'y']
-            }
-        }
-    ],
-    'responses': {
-        201: {
-            'description': 'Posición creada exitosamente',
-            'schema': {'$ref': '#/definitions/Posicion'}
-        },
-        400: {
-            'description': 'Error en los datos enviados'
-        }
-    }
-})
 def create_posicion():
     data = request.json
     
@@ -179,46 +79,6 @@ def create_posicion():
 
 # Actualizar una posición
 @posicion_bp.route('/<int:id>', methods=['PUT'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Actualizar una posición',
-    'description': 'Modifica los datos de una posición existente',
-    'parameters': [
-        {
-            'name': 'id',
-            'in': 'path',
-            'type': 'integer',
-            'required': True,
-            'description': 'ID de la posición a modificar'
-        },
-        {
-            'name': 'posicion',
-            'in': 'body',
-            'required': True,
-            'schema': {
-                'type': 'object',
-                'properties': {
-                    'tag_id': {'type': 'integer', 'description': 'ID del tag UWB'},
-                    'x': {'type': 'integer', 'description': 'Coordenada X en el plano del taller (cm)'},
-                    'y': {'type': 'integer', 'description': 'Coordenada Y en el plano del taller (cm)'},
-                    'zona_id': {'type': 'integer', 'description': 'ID de la zona donde se encuentra el tag'}
-                }
-            }
-        }
-    ],
-    'responses': {
-        200: {
-            'description': 'Posición actualizada correctamente',
-            'schema': {'$ref': '#/definitions/Posicion'}
-        },
-        404: {
-            'description': 'Posición no encontrada'
-        },
-        400: {
-            'description': 'Error en los datos enviados'
-        }
-    }
-})
 def update_posicion(id):
     posicion = Posicion.query.get_or_404(id)
     data = request.json
@@ -247,28 +107,6 @@ def update_posicion(id):
 
 # Eliminar una posición
 @posicion_bp.route('/<int:id>', methods=['DELETE'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Eliminar una posición',
-    'description': 'Elimina permanentemente una posición del sistema',
-    'parameters': [
-        {
-            'name': 'id',
-            'in': 'path',
-            'type': 'integer',
-            'required': True,
-            'description': 'ID de la posición a eliminar'
-        }
-    ],
-    'responses': {
-        204: {
-            'description': 'Posición eliminada correctamente (sin contenido)'
-        },
-        404: {
-            'description': 'Posición no encontrada'
-        }
-    }
-})
 def delete_posicion(id):
     posicion = Posicion.query.get_or_404(id)
     db.session.delete(posicion)
@@ -278,29 +116,6 @@ def delete_posicion(id):
 
 # Obtener la última posición de un tag específico
 @posicion_bp.route('/tag/<int:tag_id>/ultima', methods=['GET'])
-@swag_from({
-    'tags': ['posiciones'],
-    'summary': 'Obtener última posición de un tag',
-    'description': 'Recupera la posición más reciente registrada para un tag específico',
-    'parameters': [
-        {
-            'name': 'tag_id',
-            'in': 'path',
-            'type': 'integer',
-            'required': True,
-            'description': 'ID del tag'
-        }
-    ],
-    'responses': {
-        200: {
-            'description': 'Última posición del tag',
-            'schema': {'$ref': '#/definitions/Posicion'}
-        },
-        404: {
-            'description': 'Tag no encontrado o sin posiciones registradas'
-        }
-    }
-})
 def get_ultima_posicion(tag_id):
     # Verificar que el tag existe
     if not Tag.query.get(tag_id):
@@ -410,3 +225,74 @@ def triangular_posicion(tag_id, anchor1_id, anchor1_dist, anchor2_id, anchor2_di
         traceback.print_exc()  # Imprime el traceback completo
         db.session.rollback()
         return None
+
+# def triangular_posicion(tag_id, anchor1_id, anchor1_dist, anchor2_id, anchor2_dist, anchor3_id, anchor3_dist):
+#     """
+#     Calcula la posición (x,y) usando trilateración linealizada (mínimos cuadrados) 
+#     dados tres anchors y sus distancias medidas.
+#     Guarda la posición en la base de datos y retorna el objeto Posicion.
+#     """
+#     try:
+#         # Recuperar anchors
+#         anchor1 = Anchor.query.get(anchor1_id)
+#         anchor2 = Anchor.query.get(anchor2_id)
+#         anchor3 = Anchor.query.get(anchor3_id)
+#         if not (anchor1 and anchor2 and anchor3):
+#             print(f"Error: No se encontraron todos los anchors ({anchor1_id}, {anchor2_id}, {anchor3_id})")
+#             return None
+#         # Verificar coordenadas
+#         if None in (anchor1.x, anchor1.y, anchor2.x, anchor2.y, anchor3.x, anchor3.y):
+#             print("Error: Coordenadas de anchors nulas")
+#             return None
+
+#         print(f"Anchor1 ({anchor1.nombre}): ({anchor1.x}, {anchor1.y}) dist: {anchor1_dist}")
+#         print(f"Anchor2 ({anchor2.nombre}): ({anchor2.x}, {anchor2.y}) dist: {anchor2_dist}")
+#         print(f"Anchor3 ({anchor3.nombre}): ({anchor3.x}, {anchor3.y}) dist: {anchor3_dist}")
+
+#         # Matriz A y vector b para la forma linealizada:
+#         # (x-x1)^2+(y-y1)^2 - (x-xi)^2-(y-yi)^2 = di^2 - d1^2  --> 2*(xi-x1)x + 2*(yi-y1)y = (d1^2 - di^2) + (xi^2 - x1^2) + (yi^2 - y1^2)
+#         A = np.array([
+#             [2*(anchor2.x - anchor1.x), 2*(anchor2.y - anchor1.y)],
+#             [2*(anchor3.x - anchor1.x), 2*(anchor3.y - anchor1.y)]
+#         ])
+#         b = np.array([
+#             anchor1_dist**2 - anchor2_dist**2 + anchor2.x**2 - anchor1.x**2 + anchor2.y**2 - anchor1.y**2,
+#             anchor1_dist**2 - anchor3_dist**2 + anchor3.x**2 - anchor1.x**2 + anchor3.y**2 - anchor1.y**2
+#         ])
+
+#         # Resolver por mínimos cuadrados linealizados
+#         sol, residuals, rank, s = np.linalg.lstsq(A, b, rcond=None)
+#         if rank < 2:
+#             print("Sistema mal condicionado (rank < 2). Usando fallback de fallback ponderado...")
+#             raise np.linalg.LinAlgError
+#         x, y = sol
+#         print(f"Posición linealizada: ({x:.2f}, {y:.2f})  |  residuals: {residuals}")
+
+#         # Redondeo para guardar
+#         x_int, y_int = int(round(x)), int(round(y))
+#         zona_id = anchor1.zona_id  # o lógica de zona adicional
+
+#         # Crear y guardar registro
+#         nueva_posicion = Posicion(tag_id=tag_id, x=x_int, y=y_int, zona_id=zona_id)
+#         db.session.add(nueva_posicion)
+#         db.session.commit()
+#         return nueva_posicion
+
+#     except np.linalg.LinAlgError:
+#         # Fallback: promedio ponderado inverso de distancias
+#         total_w = 1/anchor1_dist + 1/anchor2_dist + 1/anchor3_dist
+#         x = (anchor1.x/anchor1_dist + anchor2.x/anchor2_dist + anchor3.x/anchor3_dist) / total_w
+#         y = (anchor1.y/anchor1_dist + anchor2.y/anchor2_dist + anchor3.y/anchor3_dist) / total_w
+#         x_int, y_int = int(round(x)), int(round(y))
+#         print(f"Posición fallback (promedio ponderado): ({x_int}, {y_int})")
+
+#         nueva_posicion = Posicion(tag_id=tag_id, x=x_int, y=y_int, zona_id=anchor1.zona_id)
+#         db.session.add(nueva_posicion)
+#         db.session.commit()
+#         return nueva_posicion
+
+#     except Exception as e:
+#         print(f"Error en triangulación: {e}")
+#         traceback.print_exc()
+#         db.session.rollback()
+#         return None

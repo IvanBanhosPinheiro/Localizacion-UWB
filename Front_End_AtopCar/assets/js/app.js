@@ -7,6 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Cargar vista por defecto
     loadView("inicio");
 
+    window.API_BASE = "http://localhost:5000/api";
+
+
     // Delegar eventos tras renderizado dinámico
     document.addEventListener("click", function (e) {
         if (e.target.matches('[data-view], [data-view] *')) {
@@ -101,9 +104,12 @@ function loadComponent(url, containerId) {
 }
 
 function loadView(view) {
-    fetch(`views/${view}.html`)
+  fetch(`views/${view}.html`)
         .then(res => res.text())
         .then(html => {
             document.getElementById("main-content").innerHTML = html;
+            // Lanzar el evento personalizado, para que tags.js y otros módulos inicialicen
+            document.dispatchEvent(new CustomEvent(`view:${view}`, { detail: { view } }));
         });
 }
+
